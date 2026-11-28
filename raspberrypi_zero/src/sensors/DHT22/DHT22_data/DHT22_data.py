@@ -1,9 +1,9 @@
-from sensors.sensor.sensor_data.sensor_data import *
+from sensors.sensor_base.sensor_data_base.sensor_data_base import *
 
 import board
 from pydantic import BaseModel, field_validator
 
-class DHT22Data(SensorData):
+class DHT22HardwareData(BaseModel):
     pin: object = board.D4
 
     @field_validator("pin", mode="before")
@@ -14,7 +14,8 @@ class DHT22Data(SensorData):
             return getattr(board, pin_name)
         return value
 
-class DHT22Record(SensorRecord):
+class DHT22Record(SensorTelemetryBase):
     temperature: float = 0.0
     humidity: float = 0.0
+
 

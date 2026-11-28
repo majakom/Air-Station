@@ -1,8 +1,5 @@
-from dataclasses import dataclass
+from pydantic import BaseModel
 
-@dataclass
-class MQTTData:
-    port: int
-    host: str
-
-# TODO: Consider Pydantic
+class MQTTData(BaseModel):
+    port: int = 0
+    host: str = ""

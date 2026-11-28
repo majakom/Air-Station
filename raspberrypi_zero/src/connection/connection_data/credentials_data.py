@@ -1,8 +1,5 @@
-from dataclasses import dataclass
+from pydantic import BaseModel
 
-@dataclass
-class CredentialsData:
-    username: str
-    password: str
-
-# TODO: Consider Pydantic
+class CredentialsData(BaseModel):
+    username: str = ""
+    password: str = ""

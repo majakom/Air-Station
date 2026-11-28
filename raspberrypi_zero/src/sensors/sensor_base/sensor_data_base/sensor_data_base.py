@@ -1,9 +1,9 @@
 from pydantic import BaseModel
 from datetime import datetime, timezone
 
-class SensorData(BaseModel):
-    id_device: str = ""
+class SensorConfigDataBase(BaseModel):
+    sensor_id: str = ""
 
-class SensorRecord(BaseModel):
+class SensorTelemetryBase(BaseModel):
     id_measurement: int = 0
     timestamp: datetime = datetime.now(timezone.utc)

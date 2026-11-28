@@ -1,11 +1,11 @@
-from sensors.DHT22.DHT22_data.DHT22_data import DHT22Data
-from sensors.sensor.sensor_config_loader import SensorConfigLoader
+from sensors.DHT22.DHT22_data.DHT22_data import DHT22HardwareData
+from sensors.sensor_base.sensor_config_loader_base import SensorConfigLoaderBase
+from sensors.sensor_base.sensor_data_base.topic_data_base import *
 
-import logging
 from pathlib import Path
 import yaml
 
-class DHT22ConfigLoader(SensorConfigLoader):
+class DHT22ConfigLoader(SensorConfigLoaderBase):
     def __init__(self, config_pathname: Path):
         super().__init__(config_pathname=config_pathname)
         self._setup()
@@ -19,11 +19,10 @@ class DHT22ConfigLoader(SensorConfigLoader):
         Load config for path "res/sensors/*.yaml"
         """
         try:
-            self.dht22_data = DHT22Data(id_device=self.config["id_device"], pin=self.config["pin"])
-            self.id_device = self.dht22_data.id_device
-            self.pin = self.dht22_data.pin
+            self.pin = DHT22HardwareData(pin=self.config_hardware["pin"]).pin
         except Exception as e:
             self.logger.error(f"Failed loading config file for DHT22: {self.config_pathname} - {e}")
+
 
 
     

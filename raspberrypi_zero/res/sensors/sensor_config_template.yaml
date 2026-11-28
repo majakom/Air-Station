@@ -6,4 +6,4 @@
 #{sensor_name} -> for e.g. DHT22
 
 #Start with the following structure:
-#device:
+#sensor:

@@ -1,10 +1,10 @@
 from sensors.air_quality.air_quality_data.air_quality_data import *
-from sensors.sensor.sensor_config_loader import SensorConfigLoader
+from sensors.sensor_base.sensor_config_loader_base import SensorConfigLoaderBase
 
 from pathlib import Path
 import yaml
 
-class AirQualityConfigLoader(SensorConfigLoader):
+class AirQualityConfigLoader(SensorConfigLoaderBase):
     def __init__(self, config_pathname: Path):
         super().__init__(config_pathname=config_pathname)
         self._setup()
@@ -18,8 +18,6 @@ class AirQualityConfigLoader(SensorConfigLoader):
         Load config for path "res/sensors/*.yaml"
         """
         try:
-            self.air_quality_data = AirQualityData(id_device=self.config["id_device"], pin=self.config["pin"])
-            self.id_device = self.air_quality_data.id_device
-            self.pin = self.air_quality_data.pin
+            self.pin = AirQualityHardwareData(pin=self.config_hardware["pin"]).pin
         except Exception as e:
             self.logger.error(f"Failed loading config file for air quality: {self.config_pathname} - {e}")

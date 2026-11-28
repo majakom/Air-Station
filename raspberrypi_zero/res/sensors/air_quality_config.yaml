@@ -1,3 +1,7 @@
-device:
-  id_device: "2"
-  pin: 1    
+sensor:
+  topic:
+    sensor_id: "2"
+    category: ""
+  hardware:
+    pin: 1
+

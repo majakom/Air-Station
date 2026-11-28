@@ -1,10 +1,10 @@
-from sensors.sensor.sensor_data.sensor_data import *
+from sensors.sensor_base.sensor_data_base.sensor_data_base import *
 
 from dataclasses import dataclass
 from pydantic import BaseModel, field_validator
 import board
 
-class AirQualityData(SensorData):
+class AirQualityHardwareData(BaseModel):
     pin: object = board.D4
 
     @field_validator("pin", mode="before")
@@ -16,6 +16,6 @@ class AirQualityData(SensorData):
         return value
 
 @dataclass
-class AirQualityRecord(SensorRecord):
+class AirQualityRecord(SensorTelemetryBase):
     #TODO: research this sensor TMP:
     co2: int = 0

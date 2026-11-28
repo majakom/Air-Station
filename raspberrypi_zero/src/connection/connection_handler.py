@@ -3,12 +3,12 @@ from connection.mqtt_client import MQTTClient
 
 import logging
 from pathlib import Path
-import threading
 
-class ConnectionHandler(threading.Thread):
-    def __init__(self, config_pathname: Path):
+class ConnectionHandler:
+    def __init__(self, config_pathname: Path, all_sensors: dict):
         super().__init__()
         self._config_pathname = config_pathname
+        self._sensors = all_sensors
         self._setup()
 
     def _setup(self):
@@ -25,18 +25,15 @@ class ConnectionHandler(threading.Thread):
         """
         self._config = ConfigHandler(config_pathname=self._config_pathname)
 
-    def get_all_send_topics(self):
-        """
-        Get all topics send data from "topics_data/topics_send"
-        """
-        self._topics = []
-
-    def run(self):
+    def start(self):
         """
         Start MQTT client connection
         """
-        self.get_all_send_topics()
-        self.client_mqtt = MQTTClient(config=self._config, topics=self._topics)
+        print("0")
+        self.client_mqtt = MQTTClient(config=self._config)
+        self.client_mqtt.start()
+        print("1")
+        print(self.client_mqtt)
 
     def stop(self):
         """

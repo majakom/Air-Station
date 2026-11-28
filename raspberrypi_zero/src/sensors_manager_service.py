@@ -1,11 +1,13 @@
 from connection.connection_handler import ConnectionHandler
+from device.device_config_handler import DeviceConfigHandler
 
 import logging
 from pathlib import Path
+import time
 import threading
 import importlib.util
 
-class Service(threading.Thread):
+class SensorManagerService(threading.Thread):
     def __init__(self, connection_config_pathname: Path):
         super().__init__()
         self._connection_config_pathname = connection_config_pathname
@@ -45,7 +47,7 @@ class Service(threading.Thread):
         self.sensors = {}
         for folder in _sensor_root.iterdir():
             folder_name = folder.name
-            if folder.is_dir() and folder_name != 'sensor' and not folder_name.startswith('__'):
+            if folder.is_dir() and folder_name != 'sensor_base' and not folder_name.startswith('__'):
                 self.sensors[folder_name] = _sensor_root / Path(folder_name) / Path(f"{folder_name}.py")
 
         config_pathname_root = self._make_root_config()
@@ -65,14 +67,15 @@ class Service(threading.Thread):
         Run all sensors and MQTT communication
         """
         try:
-            self.newMQTTService = ConnectionHandler(config_pathname=self._connection_config_pathname)
+            self.newMQTTService = ConnectionHandler(config_pathname=self._connection_config_pathname, all_sensors=self.sensors)
             self.newMQTTService.start()
         except Exception as e:
-            self._logger.error(f"Could not start MQTT connection thread - {e}")
+            self._logger.error(f"Could not start MQTT connection thread %s", e, exc_info=True)
 
         for name, sensor_class in self.sensors.items():
             try:
                 self._logger.info(f"Running sensor {name}")
+                sensor_class.setup_mqtt_client(mqtt_client=self.newMQTTService.client_mqtt)
                 self.sensors[name] = sensor_class.start()
             except Exception as e:
                 self._logger.error(f"Could not start sensor class thread: {name} - {e}")
