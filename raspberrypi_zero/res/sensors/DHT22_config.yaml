@@ -1,6 +1,6 @@
 sensor:
   topic:
     sensor_id: "f41943b7-364e-47e1-a26f-09a4506f6901"
-    category: ""
+    category: "climate"
   hardware:
     pin: "board.D4"

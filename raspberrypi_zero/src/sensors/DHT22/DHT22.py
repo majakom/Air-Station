@@ -4,66 +4,52 @@ from sensors.sensor_base.sensor_base import SensorBase
 
 import time
 import adafruit_dht
+from typing import Optional, Callable
 import board
 from pathlib import Path
-from datetime import datetime, timezone
 
 class DHT22(SensorBase):
     def __init__(self, config_pathname: Path):
-        super().__init__(config_pathname=config_pathname)
-        self._setup()
-
-    def _setup(self):
-        self._loader()
-        self._setup_device()
-
-    def _loader(self):
-        """
-        Load config file for DHT22 sensor from given pathname
-        """
-        try:
-            self.config = DHT22ConfigLoader(config_pathname=self.config_pathname)
-        except Exception as e:
-            self.logger.error(f"Could not open the config file for DHT22: %s", e , exc_info=True)
+        super().__init__(config_pathname=config_pathname, ConfigClass=DHT22ConfigLoader)
 
     def _setup_device(self):
-        self.logger.info(self.config)
-        print("PIN:")
-        print(self.config.pin)
-        self.device = adafruit_dht.DHT22(board.D17, use_pulseio=False)
-        print(self.device)
-        while True:
-            try:
-                temperature = self.device.temperature
-                humidity = self.device.humidity
+        """
+        Setup the DHT22 sensor
+        """
+        try:
+            self.device = adafruit_dht.DHT22(self.config.pin, use_pulseio=False)
+        except Exception as e:
+            self.logger.error(f"Could not connect to DHT22 sensor: %s", e , exc_info=True)
 
-                print(f"Temperature: {temperature} °C")
-                print(f"Humidity: {humidity}%")
+    def read_temperature(self) -> Optional[float]:
+        """
+        Read the temperature from the sensor
+        """
+        try:
+            return self.device.temperature
+        except Exception as e:
+            self.logger.error(f"Could not read temperature from DHT22 sensor: {e}" , exc_info=True)
 
-            except RuntimeError as e:
-                print(f"Sensor read error: {e}")
-
-            time.sleep(2)
-
-    def read_temperature(self) -> float:
-        return self.device.temperature
-
-    def read_humidity(self) -> float:
-        return self.device.humidity
+    def read_humidity(self) -> Optional[float]:
+        """
+       Read the humidity from the sensor
+       """
+        try:
+            return self.device.humidity
+        except Exception as e:
+            self._logger.error(f"Could not read DHT22 sensor humidity: {e}")
 
     def publish(self):
         """
         Send record of data for DHT22
         """
         try:
-            self.client_mqtt.publish(
-                topic=self.config.topic,
-                 message=DHT22Record(
-                    id_measurement=0,
-                    temperature=self.read_temperature(),
-                    humidity=self.read_humidity()
-                 )
+            newDHT22Record = DHT22Record(
+                 measurement_id=self.next_id(),
+                 temperature=self.read_temperature(),
+                 humidity=self.read_humidity()
             )
+            self.client_mqtt.publish(topic=self.config.topic, message=newDHT22Record.get_full_message())
         except Exception as e:
             self.logger.error(f"Failed sending record message for DHT22: {e}")
 

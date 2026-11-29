@@ -22,7 +22,3 @@ class DHT22ConfigLoader(SensorConfigLoaderBase):
             self.pin = DHT22HardwareData(pin=self.config_hardware["pin"]).pin
         except Exception as e:
             self.logger.error(f"Failed loading config file for DHT22: {self.config_pathname} - {e}")
-
-
-
-    

@@ -5,5 +5,5 @@ class SensorConfigDataBase(BaseModel):
     sensor_id: str = ""
 
 class SensorTelemetryBase(BaseModel):
-    id_measurement: int = 0
+    measurement_id: int = 0
     timestamp: datetime = datetime.now(timezone.utc)

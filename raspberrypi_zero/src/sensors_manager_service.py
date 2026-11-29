@@ -3,7 +3,6 @@ from device.device_config_handler import DeviceConfigHandler
 
 import logging
 from pathlib import Path
-import time
 import threading
 import importlib.util
 
@@ -58,7 +57,6 @@ class SensorManagerService(threading.Thread):
             class_name = name if name.isupper() else name.title()
             class_name = class_name.replace("_", "")
             sensor_class = getattr(module, class_name)
-
             config_pathname = config_pathname_root / Path(f"{name}_config.yaml")
             self.sensors[name] = sensor_class(config_pathname=config_pathname)
 

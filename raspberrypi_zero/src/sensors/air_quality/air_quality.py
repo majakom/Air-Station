@@ -6,22 +6,7 @@ from pathlib import Path
 
 class AirQuality(SensorBase):
     def __init__(self, config_pathname: Path):
-        super().__init__(config_pathname=config_pathname)
-        self._setup()
-
-    def _setup(self):
-        self._loader()
-        self._setup_device()
-
-    def _loader(self):
-        """
-        Load config file for Air Quality sensor from given pathname
-        """
-        try:
-            self.config = AirQualityConfigLoader(config_pathname=self.config_pathname)
-        except Exception as e:
-            self.logger.error(f"Could not open the config file for Air Quality: {e}")
-            self.stop()
+        super().__init__(config_pathname=config_pathname, ConfigClass=AirQualityConfigLoader)
 
     def _setup_device(self):
         pass

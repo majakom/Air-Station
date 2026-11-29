@@ -15,6 +15,7 @@ class SensorConfigLoaderBase(ABC, threading.Thread):
         self.device_config_pathname = self._make_device_config_path()
         self._loader_sensor_config()
         self._topic_setter()
+        self._setup_counter_file()
         
     def _setup_logging(self):
         logging.basicConfig(level=logging.DEBUG)
@@ -47,6 +48,18 @@ class SensorConfigLoaderBase(ABC, threading.Thread):
             self.topic = TelemetryTopicDataBase(_sensor_id=self.config_topic["sensor_id"], _category=self.config_topic["category"]).send_topic
         except Exception as e:
             self.logger.error(f"Failed creating topics for sensor: {e}")
+
+    def _setup_counter_file(self):
+        """
+        Sets name for each sensor that inherits from this class so they can create local counter files.
+        """
+        try:
+            counter_file = Path(self.config_pathname.parent)  / Path("messages") / Path(f"{self.config_topic["sensor_id"]}")
+            if not counter_file.exists():
+                counter_file.parent.mkdir(parents=True, exist_ok=True)
+            self.counter_file = counter_file
+        except Exception as e:
+            self.logger.error(f"Failed to create/find sensor counter file {self.counter_file}: {e}")
 
     @staticmethod
     def _make_root() -> Path:
