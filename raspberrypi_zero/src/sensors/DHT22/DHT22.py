@@ -21,7 +21,7 @@ class DHT22(SensorBase):
         except Exception as e:
             self.logger.error(f"Could not connect to DHT22 sensor: %s", e , exc_info=True)
 
-    def read_temperature(self) -> Optional[float]:
+    def _read_temperature(self) -> Optional[float]:
         """
         Read the temperature from the sensor
         """
@@ -30,7 +30,7 @@ class DHT22(SensorBase):
         except Exception as e:
             self.logger.error(f"Could not read temperature from DHT22 sensor: {e}" , exc_info=True)
 
-    def read_humidity(self) -> Optional[float]:
+    def _read_humidity(self) -> Optional[float]:
         """
        Read the humidity from the sensor
        """
@@ -46,8 +46,8 @@ class DHT22(SensorBase):
         try:
             newDHT22Record = DHT22Record(
                  measurement_id=self.next_id(),
-                 temperature=self.read_temperature(),
-                 humidity=self.read_humidity()
+                 temperature=self._read_temperature(),
+                 humidity=self._read_humidity()
             )
             self.client_mqtt.publish(topic=self.config.topic, message=newDHT22Record.get_full_message())
         except Exception as e:

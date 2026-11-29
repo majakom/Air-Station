@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pydantic import BaseModel, field_validator
 import board
 
-class AirQualityHardwareData(BaseModel):
+class SDS011HardwareData(BaseModel):
     pin: object = board.D4
 
     @field_validator("pin", mode="before")
@@ -16,6 +16,6 @@ class AirQualityHardwareData(BaseModel):
         return value
 
 @dataclass
-class AirQualityRecord(SensorTelemetryBase):
+class SDS011Record(SensorTelemetryBase):
     #TODO: research this sensor TMP:
     co2: int = 0

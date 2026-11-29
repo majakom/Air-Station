@@ -1,12 +1,12 @@
-from sensors.air_quality.air_quality_data.air_quality_data import *
-from sensors.air_quality.air_quality_config_loader import AirQualityConfigLoader
+from sensors.SDS011.SDS011_data.SDS011_data import *
+from sensors.SDS011.SDS011_config_loader import SDS011ConfigLoader
 from sensors.sensor_base.sensor_base import SensorBase
 
 from pathlib import Path
 
-class AirQuality(SensorBase):
+class SDS011(SensorBase):
     def __init__(self, config_pathname: Path):
-        super().__init__(config_pathname=config_pathname, ConfigClass=AirQualityConfigLoader)
+        super().__init__(config_pathname=config_pathname, ConfigClass=SDS011ConfigLoader)
 
     def _setup_device(self):
         pass
