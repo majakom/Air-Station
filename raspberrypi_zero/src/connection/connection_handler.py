@@ -29,11 +29,8 @@ class ConnectionHandler:
         """
         Start MQTT client connection
         """
-        print("0")
         self.client_mqtt = MQTTClient(config=self._config)
         self.client_mqtt.start()
-        print("1")
-        print(self.client_mqtt)
 
     def stop(self):
         """
