@@ -61,7 +61,7 @@ class ConfigHandler:
         Manage certificates data
         """
         try:
-            certificates_path = self._make_certificates_paths()
+            certificates_path = self._make_certificates_path()
             ca_crt = certificates_path / Path(config["ca_crt"])
             client_crt = certificates_path / Path(config["client_crt"])
             client_key = certificates_path / Path(config["client_key"])
@@ -79,7 +79,9 @@ class ConfigHandler:
         Load .env data
         """
         try:
-            load_dotenv()
+            env_path = self._make_env_path()
+            self._check_if_path_exists(path=env_path)
+            load_dotenv(dotenv_path=env_path)
             self.credentials_data = CredentialsData(username=os.getenv("USERNAME_STATION", default="test"),
                                                     password=os.getenv("PASSWORD_STATION", default="test"))
             self.username = self.credentials_data.username
@@ -97,8 +99,12 @@ class ConfigHandler:
             raise FileNotFoundError(f"Path {path} does not exist")
 
     @staticmethod
-    def _make_certificates_paths() -> Path:
+    def _make_certificates_path() -> Path:
         return ConfigHandler._make_root() / Path("certificates")
+
+    @staticmethod
+    def _make_env_path() -> Path:
+        return ConfigHandler._make_root() / Path("env") / Path(".env")
 
     @staticmethod
     def _make_root() -> Path:
