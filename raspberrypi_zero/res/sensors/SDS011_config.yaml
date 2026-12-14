@@ -1,7 +1,9 @@
 sensor:
   topic:
-    sensor_id: "2"
-    category: ""
+    sensor_id: "bd277f1f-c5d9-4fe3-a1b5-2d96fd667c3a"
+    category: "air-quality"
   hardware:
-    pin: 1
+    port: "/dev/ttyAMA0"
+    baudrate: 9600
+    timeout: 2
 

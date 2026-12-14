@@ -18,6 +18,11 @@ class SDS011ConfigLoader(SensorConfigLoaderBase):
         Load config for path "res/sensors/*.yaml"
         """
         try:
-            self.pin = SDS011HardwareData(pin=self.config_hardware["pin"]).pin
+            config = SDS011HardwareData(port=self.config_hardware["port"],
+                                        baudrate=self.config_hardware["baudrate"],
+                                        timeout=self.config_hardware["timeout"])
+            self.port = config.port
+            self.baudrate = config.baudrate
+            self.timeout = config.timeout
         except Exception as e:
             self.logger.error(f"Failed loading config file for SDS011: {self.config_pathname} - {e}")
