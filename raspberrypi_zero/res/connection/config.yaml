@@ -1,7 +1,4 @@
 mqtt_data:
-  connection:
-    host: 127.0.0.1     #Host to send data to
-    port: 8883              #Port to send data to
   certificates:
     ca_crt: "ca.crt"
     client_crt: "client.crt"

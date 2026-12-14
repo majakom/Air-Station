@@ -40,21 +40,9 @@ class ConfigHandler:
             with self._config_pathname.open("r", encoding="utf-8") as f:
                 config = yaml.safe_load(f)
                 config = config["mqtt_data"]
-                self._handle_mqtt_data(config=config["connection"])
                 self._handle_certificates_data(config=config["certificates"])
         except Exception as e:
             self._logger.error(f"Error during reading config file: {self.config_path} - {e}")
-
-    def _handle_mqtt_data(self, config: dict):
-        """
-        Manage mqtt data
-        """
-        try:
-            self.mqtt_data = MQTTData(host=config["host"], port=config["port"])
-            self.host = self.mqtt_data.host
-            self.port = self.mqtt_data.port
-        except Exception as e:
-            self._logger.error(f"Error during accessing connections: {self.config_pathname} - {e} %s", e, exc_info=True)
 
     def _handle_certificates_data(self, config: dict):
         """
@@ -82,12 +70,34 @@ class ConfigHandler:
             env_path = self._make_env_path()
             self._check_if_path_exists(path=env_path)
             load_dotenv(dotenv_path=env_path)
-            self.credentials_data = CredentialsData(username=os.getenv("USERNAME_STATION", default="test"),
-                                                    password=os.getenv("PASSWORD_STATION", default="test"))
+            self._handle_mqtt_credentials_data()
+            self._handle_mqtt_network_data()
+        except Exception as e:
+            self._logger.error(f"Error during reading .env file - {e}")
+
+    def _handle_mqtt_credentials_data(self):
+        """
+        Handle credentials for MQTT connection
+        """
+        try:
+            self.credentials_data = CredentialsData(username=os.getenv("USERNAME_STATION"),
+                                                    password=os.getenv("PASSWORD_STATION"),)
             self.username = self.credentials_data.username
             self.password = self.credentials_data.password
         except Exception as e:
-            self._logger.error(f"Error during reading .env file - {e}")
+            self._logger.error(f"Error during reading .env file with credentials - {e}")
+
+    def _handle_mqtt_network_data(self):
+        """
+        Handle network data for MQTT connection
+        """
+        try:
+            self.mqtt_data = MQTTData(host=os.getenv("MQTT_HOST"),
+                                      port=os.getenv("MQTT_PORT"),)
+            self.host = self.mqtt_data.host
+            self.port = self.mqtt_data.port
+        except Exception as e:
+            self._logger.error(f"Error during reading .env file with mqtt - {e}")
 
     def _check_if_path_exists(self, path: Path):
         """
